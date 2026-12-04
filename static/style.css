@@ -273,6 +273,37 @@ article header h1 {
   font-weight: bold;
 }
 
+/* Books */
+
+.book-entry p {
+  margin: 0.3rem 0;
+}
+
+.book-entry strong {
+  font-style: normal;
+}
+
+.book-author {
+  color: var(--meta-color);
+}
+
+.book-rating {
+  color: var(--link-color);
+  font-style: normal;
+  letter-spacing: 1px;
+  margin-left: 0.4rem;
+}
+
+.post-meta .book-rating {
+  margin-left: 0;
+}
+
+.book-category-desc,
+.book-empty {
+  color: var(--meta-color);
+  font-size: 0.9em;
+}
+
 /* Dark mode */
 
 [data-theme="dark"] {

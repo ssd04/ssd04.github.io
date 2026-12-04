@@ -1,0 +1,50 @@
+{{ define "main" }}
+{{ if .Title }}<h1>{{ .Title }}</h1>{{ end }}
+{{ with .Content }}<div class="page-content">{{ . }}</div>{{ end }}
+
+{{ $books := .Pages.ByTitle }}
+
+{{/* categories declared in _index.md, in the given order */}}
+{{ $declared := slice }}
+{{ range .Params.bookCategories }}{{ $declared = $declared | append .name }}{{ end }}
+
+{{/* categories used by books but not declared go last; books without one go under "Other" */}}
+{{ $extra := slice }}
+{{ range $books }}
+  {{ $c := .Params.category | default "Other" }}
+  {{ if and (not (in $declared $c)) (not (in $extra $c)) }}{{ $extra = $extra | append $c }}{{ end }}
+{{ end }}
+
+{{ $sections := slice }}
+{{ range .Params.bookCategories }}{{ $sections = $sections | append (dict "name" .name "description" .description) }}{{ end }}
+{{ range sort $extra }}{{ $sections = $sections | append (dict "name" . "description" "") }}{{ end }}
+
+{{ if $sections }}
+<div class="tag-list">
+  {{ range $sections }}<a class="tag" href="#{{ .name | urlize }}">#{{ .name | lower }}</a>{{ end }}
+</div>
+{{ end }}
+
+{{ range $sections }}
+  {{ $name := .name }}
+  {{ $inCat := slice }}
+  {{ range $books }}{{ if eq (.Params.category | default "Other") $name }}{{ $inCat = $inCat | append . }}{{ end }}{{ end }}
+  <hr>
+  <h2 id="{{ $name | urlize }}">{{ $name }}</h2>
+  {{ with .description }}<p class="book-category-desc">{{ . | markdownify }}</p>{{ end }}
+  {{ range $inCat }}
+  <blockquote class="book-entry">
+    <p>
+      {{ if .Content }}<strong><a href="{{ .RelPermalink }}">{{ .Title }}</a></strong>
+      {{ else if .Params.link }}<strong><a href="{{ .Params.link }}">{{ .Title }}</a></strong>
+      {{ else }}<strong>{{ .Title }}</strong>{{ end }}
+      {{ with .Params.author }}<span class="book-author">— {{ . }}</span>{{ end }}
+      {{ with .Params.rating }}<span class="book-rating" title="{{ . }}/5">{{ strings.Repeat (int .) "★" }}{{ strings.Repeat (sub 5 (int .)) "☆" }}</span>{{ end }}
+    </p>
+    {{ with .Params.summary }}<p>{{ . | markdownify }}</p>{{ end }}
+  </blockquote>
+  {{ else }}
+  <p class="book-empty">Nothing here yet.</p>
+  {{ end }}
+{{ end }}
+{{ end }}
