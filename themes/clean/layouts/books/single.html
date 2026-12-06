@@ -5,8 +5,11 @@
     <div class="post-meta">
       {{ with .Params.author }}{{ . }}{{ end }}
       {{ with .Params.rating }}&nbsp;·&nbsp;<span class="book-rating" title="{{ . }}/5">{{ strings.Repeat (int .) "★" }}{{ strings.Repeat (sub 5 (int .)) "☆" }}</span>{{ end }}
-      {{ with .Params.category }}&nbsp;·&nbsp;<a href="{{ "/books/" | relURL }}#{{ . | urlize }}" class="tag">#{{ . | lower }}</a>{{ end }}
-      &nbsp;·&nbsp; read <time>{{ .Date.Format "2006-01-02" }}</time>
+      &nbsp;·&nbsp; <time>{{ .Date.Format "2006-01-02" }}</time>
+      {{ with .Params.tags }}
+        &nbsp;·&nbsp;
+        {{ range . }}<a href="{{ "/books/" | relURL }}?tag={{ . | urlquery }}" class="tag">#{{ . }}</a> {{ end }}
+      {{ end }}
     </div>
   </header>
   {{ with .Params.summary }}<blockquote><p>{{ . | markdownify }}</p></blockquote>{{ end }}

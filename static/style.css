@@ -298,7 +298,10 @@ article header h1 {
   margin-left: 0;
 }
 
-.book-category-desc,
+.book-tags {
+  font-style: normal;
+}
+
 .book-empty {
   color: var(--meta-color);
   font-size: 0.9em;

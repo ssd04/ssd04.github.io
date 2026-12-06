@@ -1,11 +1,15 @@
 {{ define "main" }}
 <h1>posts</h1>
 
-{{ if $.Site.Taxonomies.tags }}
+{{/* only tags used by posts (books have their own tags) */}}
+{{ $tags := slice }}
+{{ range .Pages }}{{ range .Params.tags }}{{ if not (in $tags .) }}{{ $tags = $tags | append . }}{{ end }}{{ end }}{{ end }}
+
+{{ if $tags }}
 <div class="tag-filter">
   <button class="tag active" data-tag="">#all</button>
-  {{ range $name, $_ := $.Site.Taxonomies.tags }}
-  <button class="tag" data-tag="{{ $name }}">#{{ $name }}</button>
+  {{ range sort $tags }}
+  <button class="tag" data-tag="{{ . }}">#{{ . }}</button>
   {{ end }}
 </div>
 {{ end }}

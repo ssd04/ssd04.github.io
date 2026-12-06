@@ -2,38 +2,22 @@
 {{ if .Title }}<h1>{{ .Title }}</h1>{{ end }}
 {{ with .Content }}<div class="page-content">{{ . }}</div>{{ end }}
 
-{{ $books := .Pages.ByTitle }}
+{{/* collect the tags used by books only */}}
+{{ $tags := slice }}
+{{ range .Pages }}{{ range .Params.tags }}{{ if not (in $tags .) }}{{ $tags = $tags | append . }}{{ end }}{{ end }}{{ end }}
 
-{{/* categories declared in _index.md, in the given order */}}
-{{ $declared := slice }}
-{{ range .Params.bookCategories }}{{ $declared = $declared | append .name }}{{ end }}
-
-{{/* categories used by books but not declared go last; books without one go under "Other" */}}
-{{ $extra := slice }}
-{{ range $books }}
-  {{ $c := .Params.category | default "Other" }}
-  {{ if and (not (in $declared $c)) (not (in $extra $c)) }}{{ $extra = $extra | append $c }}{{ end }}
-{{ end }}
-
-{{ $sections := slice }}
-{{ range .Params.bookCategories }}{{ $sections = $sections | append (dict "name" .name "description" .description) }}{{ end }}
-{{ range sort $extra }}{{ $sections = $sections | append (dict "name" . "description" "") }}{{ end }}
-
-{{ if $sections }}
-<div class="tag-list">
-  {{ range $sections }}<a class="tag" href="#{{ .name | urlize }}">#{{ .name | lower }}</a>{{ end }}
+{{ if $tags }}
+<div class="tag-filter">
+  <button class="tag active" data-tag="">#all</button>
+  {{ range sort $tags }}
+  <button class="tag" data-tag="{{ . }}">#{{ . }}</button>
+  {{ end }}
 </div>
 {{ end }}
 
-{{ range $sections }}
-  {{ $name := .name }}
-  {{ $inCat := slice }}
-  {{ range $books }}{{ if eq (.Params.category | default "Other") $name }}{{ $inCat = $inCat | append . }}{{ end }}{{ end }}
-  <hr>
-  <h2 id="{{ $name | urlize }}">{{ $name }}</h2>
-  {{ with .description }}<p class="book-category-desc">{{ . | markdownify }}</p>{{ end }}
-  {{ range $inCat }}
-  <blockquote class="book-entry">
+<div id="book-list">
+  {{ range .Pages.ByDate.Reverse }}
+  <blockquote class="book-entry" data-tags="{{ with .Params.tags }}{{ delimit . "," }}{{ end }}">
     <p>
       {{ if .Content }}<strong><a href="{{ .RelPermalink }}">{{ .Title }}</a></strong>
       {{ else if .Params.link }}<strong><a href="{{ .Params.link }}">{{ .Title }}</a></strong>
@@ -42,9 +26,37 @@
       {{ with .Params.rating }}<span class="book-rating" title="{{ . }}/5">{{ strings.Repeat (int .) "★" }}{{ strings.Repeat (sub 5 (int .)) "☆" }}</span>{{ end }}
     </p>
     {{ with .Params.summary }}<p>{{ . | markdownify }}</p>{{ end }}
+    {{ with .Params.tags }}<p class="book-tags">{{ range . }}<span class="tag">#{{ . }}</span> {{ end }}</p>{{ end }}
   </blockquote>
   {{ else }}
   <p class="book-empty">Nothing here yet.</p>
   {{ end }}
-{{ end }}
+</div>
+
+<script>
+(function() {
+  var buttons = document.querySelectorAll('.tag-filter .tag');
+  var books = document.querySelectorAll('#book-list .book-entry');
+
+  function select(tag) {
+    buttons.forEach(function(b) { b.classList.toggle('active', b.dataset.tag === tag); });
+    books.forEach(function(el) {
+      var tags = el.dataset.tags ? el.dataset.tags.split(',') : [];
+      el.style.display = !tag || tags.indexOf(tag) !== -1 ? '' : 'none';
+    });
+  }
+
+  buttons.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var tag = this.dataset.tag;
+      history.replaceState(null, '', tag ? '?tag=' + encodeURIComponent(tag) : location.pathname);
+      select(tag);
+    });
+  });
+
+  // allow linking to a filtered view: /books/?tag=philosophy
+  var initial = new URLSearchParams(location.search).get('tag');
+  if (initial) select(initial);
+})();
+</script>
 {{ end }}
