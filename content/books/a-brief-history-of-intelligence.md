@@ -1,7 +1,7 @@
 ---
 title: "A Brief History of Intelligence"
 date: 2026-12-10T21:05:32+02:00
-draft: true
+draft: false
 author: "Max Bennett"
 tags: ["technology"]
 summary: "Evolution, AI, and the five breakthroughs that made our brains"
